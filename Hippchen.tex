@@ -1,0 +1,352 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=26mm,bottom=26mm,headheight=15pt,headsep=9mm,footskip=13mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,fancyhdr,hyperref}
+\definecolor{navy}{HTML}{14304C}
+\definecolor{lake}{HTML}{066B6D}
+\definecolor{slate}{HTML}{475B6D}
+\hypersetup{colorlinks=true,citecolor=lake,linkcolor=lake,urlcolor=lake,
+pdftitle={On two longest paths in a k-connected graph},pdfauthor={qtyan0721}}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small\color{slate}\textsc{Two longest paths}}\rhead{\small\color{slate}Graph theory \enspace / \enspace Research preprint}
+\lfoot{\small\color{slate}21 December 2026 \enspace $\cdot$ \enspace Version 1}\rfoot{\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lead}[1]{\par\medskip\noindent{\bfseries\color{navy}#1}\enspace}
+\newcommand{\caseid}[1]{\texttt{#1}}
+
+\newcommand{\E}{\mathcal{E}}
+
+\allowdisplaybreaks
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000\widowpenalty=10000
+\raggedbottom
+\begin{document}
+\thispagestyle{opening}
+{\noindent\small\bfseries\color{lake}RESEARCH PREPRINT\hfill GRAPH THEORY\par}
+{\color{lake}\noindent\rule{\linewidth}{1pt}}\par\vspace{9pt}
+{\noindent\huge\bfseries\color{navy}On two longest paths in a $k$-connected graph\par}
+\vspace{6pt}
+{\noindent\large\color{slate}A finite separation test and structural bounds on the private vertices\par}
+\vspace{10pt}
+\noindent\textbf{qtyan0721}\quad\textcolor{slate}{\small AI-assisted research manuscript \enspace$\cdot$\enspace Independent review invited}
+\vspace{9pt}
+\begin{abstract}
+We give a computer-assisted argument that two longest paths in a finite $k$-connected graph share at least $\min\{k,10\}$ vertices. The calculation concerns two cyclic orders and does not bound the number of graph vertices. Separately, we prove an order criterion with leading term $7k^2/32$, by choosing a path of maximum order between independently exposable vertices and then minimizing missing incidences at the two path ends. A density argument localizes two obstructions to the same 2-connected block. For a minimal dense set at threshold $d$, the part off a longest eligible cycle of length $c<2d-6$ induces at most a matching in the marked-edge graph. It is independent if also $c<3\lceil d/2\rceil$. We supply an exact verifier and selected Lean proofs. The full conjecture remains open in this work.
+\end{abstract}
+\noindent{\small\textbf{Keywords.} Longest paths, vertex connectivity, longest cycles, path rotation, extremal graph theory.}
+\section{Main statements}
+Let $G$ be a finite simple undirected graph of order $n$. By $k$-connected we mean that $n>k\ge 1$ and deleting fewer than $k$ vertices leaves a connected graph. Paths are simple with free ends. Let $P,Q$ be two longest paths of order $p$, and set
+\[
+ S=V(P)\cap V(Q),\quad t=|S|,\quad X=V(P)\setminus S,\quad Y=V(Q)\setminus S.
+\]
+Order counts vertices and length counts edges. A vertex in $X$ is \emph{exposable} if it is an endpoint of some path with vertex set exactly $V(P)$. The other endpoint is free unless explicitly fixed.
+
+Hippchen's conjecture \cite{hippchen} asks whether $t\ge k$. The published theorem of Gutiérrez and Valqui \cite{gv} covers $k\le7$. The cycle intersection results in \cite{ma,gut} provide further context. In particular, \cite[Corollary 2]{gut} gives the sufficient condition $n\le9k-22$. The mixed question of Zhan \cite{zhan} concerns one path and one cycle. The rotation and gap methods in \cite{mixed} for that question inspired part of the approach here.
+
+\begin{theorem}[Computer-assisted]\label{thm:finite}
+For any such pair of paths, $t\ge\min\{k,10\}$.
+\end{theorem}
+
+\begin{theorem}[Exposable vertices]\label{thm:exterior}
+Let $h\ge2$ be an integer and $k\ge\max\{7,8h-11\}$. If $t<k$, then $G[X]$ has a cycle of length at least $h+1$ passing through an exposable vertex. The corresponding statement holds in $G[Y]$ with the paths exchanged.
+\end{theorem}
+
+\begin{corollary}\label{cor:n}
+For $k\ge7$ set $h=\lfloor(k+11)/8\rfloor$. Then $t\ge k$ whenever
+\[
+ n\le 2(h+2)(k+1-h)-k-2.
+\]
+\end{corollary}
+The bound is $7k^2/32+O(k)$, and the linear bound above can still be used when stronger. For example, $k=4000$ gives $h=501$ and $n\le3\,516\,998$. Sections~\ref{sec:density}--\ref{sec:contacts} treat density and contact sets without invoking the enumeration.
+
+
+\section{From a pair of paths to a pair of cycles}
+
+The published result of Gutiérrez and Valqui \cite{gv} gives the first assertion through connectivity seven. Thus a violation would have $7\le t\le9$ and $t<k$. For a longest path $v_0,\ldots,v_{p-1}$, every neighbour of $v_0$ occurs on the path. Each neighbour $v_i$ allows us to reverse the prefix ending at $v_{i-1}$ and join $v_0$ to $v_i$. The other end is preserved. Minimum degree at least $k$ gives at least $k$ possible first vertices. Apply this to both ends of each path to put all four ends outside $S$, preserving both supports.
+
+Add a universal vertex $r$ and close both paths through it. These cycles have maximum length $c=p+1$ since any other cycle can be opened into a path of the original graph by dropping $r$ or deleting one edge. The common set $W=S\cup\{r\}$ has size $s=t+1$. All four neighbours of $r$ on the cycles are private. Deleting $W$ leaves a connected graph. It will suffice to prove the following separation statement.
+
+\lead{Separation.} Suppose two longest cycles meet in $s$ vertices, $8\le s\le10$, and some common vertex has all four cycle neighbours outside the common set. No component after deletion of the common set contains all private vertices of both cycles.
+
+The auxiliary vertex hypothesis matters. See Stewart and Thompson \cite{st} for longest-cycle separations and the obstruction at eight vertices. The checker also handles $3\le s\le7$.
+
+\section{Compression and links}
+
+Assume a common component contains all private vertices. Mark the common vertices as sites. Compress each of the $2s$ arcs between consecutive sites into an edge with its own label. An edge shared literally by both cycles keeps both labels. Let $E$ be the labels, $\ell_i=1+x_i$ their positive lengths and $O=\{i:x_i>0\}$. Distinct arc interiors are disjoint. Parallel labels have equal length by exchanging arcs, using maximality in both directions. Write $\sigma(i)$ for the parallel class including $i$. The four labels $R$ at the distinguished site are occupied.
+
+A tour is a Hamiltonian cycle on the sites with distinct labels. Its expansion has length at most $c$. No tour contains $O$, since otherwise its length is $s+2(c-s)>c$. A tour $T$ whose complementary labels are also a tour gives the equation
+\[
+             \sum_{i\in T}x_i-\sum_{i\notin T}x_i=0.
+\]
+
+Construct a graph $L$ on $O$. Include direct edges between different arc interiors as links. For each component outside the union of the two cycles, take the set of labels whose interiors have neighbours in that component, choose one of these labels as centre if the set is nonempty, and add a star to the other labels. Suppress duplicate links. Then $L$ is connected because a passage through an exterior component can be simulated inside its star.
+
+Two links with four distinct labels have simultaneously vertex-disjoint realizations. Indeed, a shared exterior component would force the same star centre, and a direct edge has empty interior. Further, every contiguous segment of any simple chain in $L$ gives a positive-length connector between the two extreme interiors that meets the original cycles internally only on intermediate interiors. Join successive realizations within each intermediate arc and erase loops. No extreme label was visited internally.
+
+\lead{One-connector exclusion.} For extreme labels $i=(a,b)$ and $j=(u,v)$, take spanning paths $A,B$ on the sites from $a$ to $u$ and from $b$ to $v$, or interchange $u,v$. Avoid $i,j$ and all intermediate labels in both paths. If
+\[
+             \ell(A)+\ell(B)=\ell(E\setminus\{i,j\}),
+\]
+closing each path using its two half-arcs and the connector gives two simple cycles with total length greater than $2c$, a contradiction. The two spanning paths may overlap. The checker first tries a partition of the remaining edges, then tests the equality by linear algebra. If $O\subseteq U$, impose $x_i=0$ outside $U$ along with the tour equations. The constant terms already match. A scaled rational kernel basis obtained by exact elimination certifies any equality true on this system. A zero row of coordinates also forces the corresponding label to be unoccupied. Store only inclusion-minimal unions of labels used by witnessing pairs of paths.
+
+\lead{Two-link exclusion.} Give each tour one end of each cut arc, with complementary choices in the other tour. Each of the two links now supplies one virtual edge for each tour, joining its two assigned ends. If the remaining labels partition to complete both tours, their expansions have total length $2c$ plus twice the sum of the lengths of the two links. The simultaneous disjointness proved above ensures each expansion is simple. There are eight assignments up to interchange of tours.
+
+\lead{Condition on the first link.} In a connected undirected graph any edge $ij$ must begin a simple path, in one of the two orientations, to every prescribed vertex $z$. Start with a simple path from $i$ to $z$. If it avoids $j$, prepend $j$. Otherwise prepend $i$ to the suffix starting at $j$. This argument includes $z=i$ and $z=j$.
+
+Enumerate simple chains by depth-first search, rejecting any forbidden contiguous segment or incompatible pair of links. For each initial vertex and separately each unoriented first link record a superset of the possible termini. Each actual occupied vertex $i$ must reach $R\cup\sigma(i)$. Each actual first link $ij$ must have all of $R\cup\sigma(i)\cup\sigma(j)$ among its possible termini. Path and orientation can depend on the target.
+
+Delete failed candidates. Temporarily requiring a link adds its parallel classes to the required set and removes all links incompatible with it. Repeat the terminal tests until stable. Loss of a required label, loss of the assumed link, or containment of all remaining candidate labels in a tour refutes the assumed link. Only that link is then discarded in the unconditioned state. The cheaper preliminary pass uses ordinary reachability in place of chain enumeration. Recomputing the kernel after deletions can strengthen the test. Every pass retains any actual $L$.
+
+\section{Length certificates}
+
+Assume a link between labels $i,j$. Variables comprise the $2s$ lengths and two distances from the first ends of the cut arcs to their chosen contact points, measured in cyclic order. Put $q_0=i,q_1=j$ and denote the distances by $z_0,z_1$. The red and blue original lengths are $c_R,c_B$. Rows are inequalities in the direction $\le$.
+
+\begin{center}\small
+\begin{tabular}{@{}lp{0.864\linewidth}@{}}
+\toprule Code & Inequality \\
+\midrule
+ m & Each variable is at least 1, each of the four root arc lengths at least 2 \\
+ h & $z_a-\ell_{q_a}\le-1$ \\
+ u & $\ell_f\le1$ for $f\notin U$ \\
+ R & $c_R-c_B\le0$ \\
+ C & The sum over a simple labelled cycle minus $c_R$ is at most 0 \\
+ L & A simple labelled path avoiding $i,j$, plus the two appropriate half-arcs, minus $c_R$, is at most $-1$ \\
+\bottomrule
+\end{tabular}\end{center}
+
+In C a parallel pair also works. If both labels are the same physical edge the sum is 2. In L the two chosen ends may coincide, in which case the path is empty. The link contributes at least one edge when closing the path.
+
+The line format is a cyclic word, site, mask $U$, labels $i,j$, and space-separated terms of the form kind-and-index, mask, multiplier separated by colons. Masks are decimal. The red labels start at 0 and the blue at $s$, in cyclic order. For m the last two indices are $2s,2s+1$. For L bit $a$ of the index selects the second end of $q_a$ if set. Otherwise use the first end. The mask gives path or cycle edges, and is zero for other kinds. Each positive integer combination has identically zero left side and strictly negative right side. A numerical solver helped discover certificates. The distributed verifier uses no floating point.
+
+\section{Exhaustion}
+
+Fix the red word to be the identity. Loop through every blue permutation beginning at 0. Keep lexicographic representatives under rotation and reversal of both orders and exchange of cycles, which acts by inversion. Test all possible roots. For ten sites the 362,880 words give 4,975 representatives. After chain tests 513 words have 1,158 candidate roots in total. Preliminary propagation leaves 981 states. The first 7,338 length certificates leave 164. Conditioning and iterating leaves three. For words 0123478956, 0123789465 and 0123789645, respectively, the roots are 2, 4 and 6. The final 17, 4 and 4 certificates disconnect the required labels. No state survives for eight or nine sites either. The accompanying logs give the exact counts.
+
+The auxiliary Python audit independently checks the quotient and all row identities. It does not independently justify $U$ or the entire chain elimination. The mathematical reduction and C++ verifier together constitute the computer-assisted argument.
+
+\section{A bound for unrestricted connectivity}
+
+Suppose $t<k$, $h\ge2$, $k\ge\max(7,8h-11)$, and every cycle in $G[X]$ through an exposable vertex has length at most $h$. A vertex of $X$ is exposable if it is an endpoint of a path spanning exactly $V(P)$. Put
+\[
+ \delta=k-t,\quad N=t+1,\quad C=h-1+\lfloor h/2\rfloor,\quad
+ A(x)=|S\setminus N_G(x)|.
+\]
+The sets $X,Y$ are nonempty since $p\ge k+1$.
+
+\lead{Missing incidences.} Let $\mathcal E$ consist either of all exposable vertices or of those realizable with a given opposite end fixed. When this set is nonempty choose a maximum-order path $T=v_0\ldots v_q$ in $G[X]$ with both ends in $\mathcal E$, allowing a singleton. Then for $x=v_0$ we have
+\[
+                        A(x)+2\delta\le2C.
+\]
+Take a realizing path $P_x$ starting at $x$. Each neighbour of $x$ lies on it. Its neighbours on $T$ have indices at most $h-1$, by closing the corresponding prefix for indices at least two.
+
+For a neighbour $y\in X\setminus V(T)$ let $u$ be its predecessor on $P_x$. A rotation at $y$ exposes $u$. If $u\in X\setminus V(T)$, prepending $u,y$ to $T$ contradicts maximality. If $u=v_i$, mark index $i$. Positive marks satisfy $i+2\le h$ by the cycle via $x,y,v_i$. No mark is repeated. If $i>0$ is marked then $v_{i-1}\notin\mathcal E$, since the reversed prefix from $v_{i-1}$ to $x$, followed by $y$ and the suffix from $v_i$, would be longer. Thus marks on $0,\ldots,h-2$ are nonconsecutive and number at most $\lfloor h/2\rfloor$.
+
+For the remaining neighbours, $u\in S$. Such a $u$ cannot be an end of $Q$ because of $y$. Both its neighbours on $Q$ belong to $S$, as $u$ is now an endpoint on the support of $P$. Neither is adjacent to $x$, as otherwise the edge from $u$ to that neighbour could be replaced via $y,x$. Two such predecessors $u,u'$ have distance at least four on $Q$, since the segment between them could otherwise be replaced by $u,y,x,y',u'$. Their number $r$ therefore satisfies $2r\le A(x)$. Combining degrees gives $k\le t-A(x)+C+r$, as required.
+
+Split $Q$ at $S$ into $N$ gaps of vertices of $Y$, including empty and terminal ones. Let $D$ be their maximum order. For any path of order $L$ in $H=G-V(Q)$ with ends $\alpha,\beta\in X$, at most $A(\alpha)+A(\beta)$ gaps have order less than $L$. Indeed each shorter gap must preclude insertion of this path in both directions, costing at least two missing incidences. This holds at the ends as well. Count endpoint roles twice for a singleton. Each missing incidence affects at most two gaps.
+
+The missing-incidence bound gives $\delta\le C$. The assumed bound on $k$ implies
+\[
+ N>2+4(C-\delta),\qquad N>4+8\max(0,h-1-\delta).
+\]
+For the first inequality check $h=2$ separately and use the worst case $\delta=1$ for $h\ge3$. For the second use $\delta=1$ when $h-1-\delta\ge0$ and otherwise $\delta\le C$. Applying the gap count to a maximum path in $G[X]$ between exposable ends proves that \emph{every such path has order at most $D$}.
+
+\lead{Improve one end at a time.} On $V(P)$ choose a path with ends $a,b\in X$ minimizing $J=A(a)+A(b)$. Using the fixed-end bound at each end gives $J\le4(C-\delta)$. Consider the $N$ runs of $X$ along this path. Select each internal run $I_i$ between sites $s_i,t_i$ for which $b s_i,a t_i$ are edges. At most $F\le2+J$ runs fail. There is at least one selected run.
+
+The complement of a selected run is spanned by a cycle following the path from $a$ to $s_i$, jumping to $b$, returning to $t_i$ and closing at $a$. This cycle can be opened at a site incident to a maximum gap and extended by $D$ vertices. Thus $|I_i|\ge D$. Starting at the left tip of the run, follow it to $t_i$ and traverse the complement cycle with $t_i a$ removed, ending at $a$. From the right tip do the same with $s_i b$ removed, ending at $b$. Both tips are exposable, so $|I_i|=D$. Minimality gives $J$ at most the sum of the two tips' missing counts.
+
+Put $B=h-1-\delta$. Each tip has missing count at most $2B$. In the missing-incidence proof take $T=I_i$, now maximum, and the realizing path beginning with the entire run. Its next vertex belongs to $S$, so there are no marks. Consequently $B\ge0$ and $J\le4B$.
+
+Two selected runs cannot lie in one component of $H$. Join them by a shortest connector and go to the farther tip in each run. This uses at least $\lceil(D+1)/2\rceil$ vertices of each, giving a path of order greater than $D$ with total missing count at most $4B<N$, impossible. Discard selected runs sharing their component with any other nonempty run. Each discarded one has a distinct unselected witness, so at least $N-2F>0$ remain. For a remaining run, every neighbour in $X$ of either tip is in that run. There are at most $h-1$ such neighbours, and exposability excludes neighbours outside $V(P)$. Each tip therefore misses at most $B$ sites. Once again replacing each end individually gives $J\le2B$.
+
+Among remaining runs impose both extra edges $a s_i,b t_i$. This loses at most $J$ more. There are still at least $N-2F-J\ge N-4-6B>2B$ runs, while at most $2B$ gaps have order below $D$ by the gap count.
+
+\lead{Collision.} By connectivity of $G-S$ take a path from each of these runs to its first vertex $z$ of $Y$, starting the final connector at the last vertex $x$ of $P$ visited before $z$. This $x$ is in the original run by the component property. If $z$ is in a maximum gap, expose the nearer tip keeping the run consecutive. At $x$ delete at most $\lfloor(D-1)/2\rfloor$ edges and add the connector and at least $\lfloor D/2\rfloor$ edges within the gap, a contradiction.
+
+Two runs must therefore reach the same shorter gap. Their connectors are disjoint before reaching it. Joining them along the gap gives a path between points $x,u$ of the runs with nonempty interior disjoint from $P$ and from a maximum gap, even if the arrival points coincide. Orient $P$ so that the total number of vertices strictly after the two contacts within their runs is at most $D-1$. The totals in the two orientations sum to $2(D-1)$. Relabel the runs in this order as $i,j$. Follow $a$ to $x$, cross to $u$, follow the path backwards to $t_i$, jump to $b$, go backwards to $t_j$ and close at $a$. The three pieces are disjoint even for adjacent runs. This cycle keeps all sites, misses at most $D-1$ path vertices and can be extended by $D$ gap vertices. This proves the asserted cycle condition.
+
+Finally add a universal vertex and close $Q$. The resulting graph is $(k+1)$-connected. A cycle of length at least $h+1$ in $G[X]$ supplies a path of $h$ edges outside the longest cycle of length $p+1$. By the external path circumference bound \cite{outside}, $2(h+2)(k+1-h)\le2p+2\le n+k+1$. Since $t\le k-1$, the rightmost inequality follows by counting $V(P)\cup V(Q)$. This proves Corollary~\ref{cor:n}.
+
+The rotation and gap arguments draw on work on a path and a cycle in \cite{mixed}. 
+
+
+
+\section{Density and blocks}\label{sec:density}
+Let $J_P$ be the graph on $X$ retaining precisely the edges of $G[X]$ with at least one exposable end, and let $e(U)$ count its edges on $U$. The following localizes the dense set. We give the argument since the vertices needed for density and for a long cycle could a priori belong to different blocks.
+
+\begin{theorem}\label{thm:block}
+Let $h\ge4$, $k\ge152h-123$, $d=h-2$ and $g=\lfloor(4h-3)/3\rfloor$. If $t<k$, some 2-connected block $B$ of $G[X]$ contains both a set $U$ of at least two vertices with $2e(U)\ge d(|U|-1)$ and a cycle of length at least $g+1$ through an exposable vertex.
+\end{theorem}
+
+\begin{proof}
+Keep $\delta,N,D,H,A(x)$ from the preceding section, without its restriction on the lengths of cycles. Include bridges and isolated vertices as blocks for now. Call a block red if it has the stated dense set, and blue otherwise. Suppose that in every red block each cycle through an exposable vertex has length at most $g$. For all nonempty $W\subseteq X$,
+\begin{equation}\label{eq:sparse}
+                       2e(W)\le g(|W|-1).
+\end{equation}
+Indeed this holds within a blue block by definition. Within a red block each cycle of $J_P$ passes through an exposable vertex. Apply the Erdős--Gallai circumference theorem \cite{eg} there, using the complete graph bound for orders at most $g$ and the forest bound if necessary. In the vertex--block incidence forest, retain $W$ and all block nodes incident with it. Counting edges gives $\sum_B(|W\cap V(B)|-1)\le |W|-1$ over these nodes. Every edge has a unique block.
+
+\lead{Getting good ends.} Fix an opposite end on $V(P)$ and let $\E\subseteq X$ be the nonempty set of possible starts. There is a block $B$ and optionally one vertex $v$ in it such that $\E_*=(\E\cap V(B))\setminus\{v\}$ is nonempty and every path in $G[X]$ from $\E_*$ to $\E$ outside the block passes through $v$. With no exceptional vertex the subtraction is omitted. Take a component meeting $\E$. If no single block there contains its candidates, root the minimal incidence subtree spanning the candidates at a block node. Choose a deepest block node, with its parent vertex as $v$. Recall that a simple path joining distinct vertices of a block stays in the block, since an external detour would enlarge it.
+
+Start a realizing path at $x\in\E_*$. For each neighbour $y\in X$ of $x$, let $u$ precede $y$ on this path. The neighbours with $u\in S$ number at most $A(x)/2$ by the earlier spacing argument on $Q$, which did not use a cycle bound. Otherwise $u\in\E$ by rotation. At most two such neighbours have $u\notin\E_*$, as this requires $u=v$ or $y=v$.
+
+In a blue block fix a reference path $P_0$ starting in $\E_*$. Maximize $|F|$ over nonempty $F\subseteq\E_*$ such that each member has a realizing path with every edge outside $P_0$ having both ends in the union $U'$ of $F$ with its predecessors and successors on $P_0$. Put $T'=U'\cap V(B)$. As $F$ consists of exposable vertices,
+\[
+ \sum_{x\in F}|N_G(x)\cap T'|
+ \le e(T')+e(F)\le d(|T'|+|F|-2)/2<2d|F|.
+\]
+Choose $x$ with at most $2d-1$ such neighbours. If $y\in V(B)\setminus T'$ and $u\in\E_*$, then $uy$ is an original edge. Thus $u\notin F$ and rotation at $y$ would allow $u$ to be added, since $y$ would enter $U'$. If $y$ lies outside the block with $u\in\E_*$, then $u=x$, accounting for at most one more neighbour.
+
+In a red block take a maximum path in the block between members of $\E_*$ and use its end $x$. Apply the marking argument of the preceding section to neighbours with $u\in\E_*$. If $u\ne x$, the path $x,y,u$ stays in the block. If $u=x$ one may still mark zero even when $y$ lies outside. The count, including the two exceptions, is at most $g-1+\lfloor g/2\rfloor+2\le2h-1$. The blue count is at most $2d-1+3\le2h-1$ as well.
+
+Consequently $k\le t-A(x)+2h-1+A(x)/2$. In particular $\delta\le2h-1$ and
+\[
+ A(x)\le2(2h-1-\delta)\le M:=4h-3-\delta,\qquad N>28+38M .
+\]
+The strict inequality follows by substituting the bound on $k$ and $\delta\ge1$. Call an end good if in $X$ with $A(x)\le M$. By fixing one end at a time we can have two good ends. Among such spanning paths on $V(P)$ choose one maximizing the number of good tip occurrences in its nonempty $X$-runs. A singleton counts twice. Continue to write $a,b$ for the ends.
+
+\lead{Runs and gaps.} Select internal runs as before by $b s_i,a t_i\in E(G)$, writing $d_i$ for the order of run $i$. The number $F_0$ missed is at most $2+2M$. For selected runs $d_i\ge D$ by the complement cycle. Put $H_0=\lceil D/2\rceil$ and
+\[
+ E_0=\sum_{\rm missed}d_i+\sum_{\rm selected}(d_i-D),
+ \qquad G_0=\sum_{\rm gaps\ Z}(D-|Z|).
+\]
+Since $|X|=|Y|$, $E_0+G_0=F_0D$.
+
+Consider selected runs for which $a s_i$ is present and $s_i$ is incident on $Q$ with a gap of order at least $H_0$. Among selected runs let $b_0$ count those failing both extra tests. At most $M+G_0/H_0-b_0$ fail at least one, since a site failing the gap test can be charged to its preceding gap with deficit at least $H_0$.
+
+Call a considered run bad if its left tip is not good. Reorder such a run, keeping the right tip, to obtain a left tip $x_i$ with at most $2h-1$ neighbours inside it. For a nonsingleton use the maximal prefix in the block of its first edge. In a blue block use the reference-path maximization above on this prefix with its last vertex fixed. All candidate starts are exposable by the complement cycle, and the rotation excludes every prefix neighbour outside $T'$. Once the run leaves the block, a new left tip has no neighbour on the later part, since this would give a detour between two distinct block vertices. In a red block the original left tip has at most $g-1$ neighbours on the prefix by closing cycles. A singleton needs no change.
+
+The new tip cannot be good. Otherwise follow $a$ to $s_i$, jump to $b$, reverse to $t_i$ and traverse the rearranged run from right to left. This improves the count, with $b$ still a tip. Since $x_i$ is exposable, it has at least
+\[
+ M+1+\delta-(2h-1)=2h-1\ge 3g/2
+\]
+neighbours in other runs. The original connection from $s_i$ is no longer needed.
+
+\lead{Where these neighbours can lie.} If $x_i z$ goes to another selected run $j$, the following restrictions hold. In each construction keep the right attachment of the reordered run $i$.
+\begin{itemize}
+\item If $a s_j$ is present, at least $D$ vertices precede $z$ in $j$. Omit this prefix, cutting also before $x_i$. Join $b$ to the earlier of $s_i,s_j$ and $a$ to the later, and add $x_i z$. The resulting cycle contains all sites and can be extended by $D$.
+\item If $s_j$ meets a gap of order at least $H_0$, at least $H_0$ vertices precede $z$ even without $a s_j$. Omit the same prefix and use only the jump from $b$ and the edge $x_i z$. This gives a path from $a$ to the later site, extendible by $H_0$ there.
+\item At least $H_0$ vertices follow $z$ in $j$. Drop this suffix and cut before $x_i$. For $j<i$, adding $x_i z,a t_j,b s_i$ makes a cycle through all sites. For $i<j$, close the segment $x_i$ to $z$ by $x_i z$, then open it just after $s_j$. Go backwards from $s_i$ to $a$, jump to $t_j$, follow to $b$, jump to $s_j$ and traverse the opened cycle. Extend at $s_i$ by $H_0$.
+\end{itemize}
+Trim the forbidden prefixes and suffixes and leave missed runs intact. Split each remainder into consecutive pieces of at most $H_0$ vertices, filling each piece except possibly the last. Their number satisfies
+\[
+ J_0\le F_0+M+b_0+E_0/H_0.
+\]
+A missed run costs at most $1+d_j/H_0$. A selected run costs at most $(d_j-D)/H_0$ plus respectively $0,1,2$ according as the trimmed prefix has prescribed length $D,H_0,0$, using $D\le2H_0$ and trimming the suffix as well.
+
+\lead{Two arrivals.} Two different bad runs $i<l$ cannot reach distinct vertices $z,z'$ of one piece outside both runs. Order $z,z'$ along the original path. Reorder $i,l$ as above and cut before $x_i,x_l$, obtaining three pieces from $a$ to $s_i$, $x_i$ to $s_l$ and $x_l$ to $b$. Cut also between $z,z'$ and drop their open interval. Add the two indicated edges, in either pairing. This leaves two paths with endpoints $a,b,s_i,s_l$ and at most one cycle. Indeed $x_i,x_l,z'$ are left ends of distinct fragments. A cycle can occur only by joining $z$ to the start $x_i$ or $x_l$ of its own fragment. It contains the corresponding $t_i$ or $t_l$. Count both end roles on a singleton.
+
+Join $b$ to an end among $s_i,s_l$ on the other path. If a cycle occurred, enter it from $a$ at the indicated $t_i$ or $t_l$ and open it there. At the remaining site extend by $H_0$, more than the number lost. This contradiction proves the claim.
+
+Any piece used at two or more distinct vertices by a single outside bad run is therefore exclusive to it. Delete these pieces and their owners. The remaining bad tips form a set $A_0$, with all neighbours outside their own runs in a set $Z_0$ of at most one vertex per remaining piece. If $A_0\ne\varnothing$, then by \eqref{eq:sparse},
+\[
+ \tfrac32g|A_0|\le\sum_{x\in A_0}|N_G(x)\cap Z_0|
+ \le e(A_0\cup Z_0)+e(A_0)
+ <\tfrac g2(2|A_0|+|Z_0|).
+\]
+Hence $|A_0|<|Z_0|$. Including the deleted owners, at most $J_0$ runs are bad.
+
+\lead{Both directions.} Apply the same argument backwards. The number $f$ failing selection or one of the two directional tests (including goodness) is bounded by
+\[
+ f\le F_0+2(M+G_0/H_0)+2(F_0+M+E_0/H_0)
+ \le7F_0+4M\le14+18M .
+\]
+Here the two terms involving $b_0$ cancel separately in each direction. Remaining runs have all four jumps and order exactly $D$ by the gap count, since $N>2M$. Two cannot share an $H$-component, by the farther-tip argument and the same count. At least $N-2f>2M$ have no other run in their component. At most $2M$ gaps are short. The collision construction of the preceding section now gives a contradiction. The block satisfying both conclusions has a cycle, so is 2-connected.
+\end{proof}
+
+
+\section{A longest cycle and a minimal dense set}\label{sec:contacts}
+The next argument is local. In a 2-connected graph $B$ mark a nonempty set of vertices. Write $J$ for the graph retaining the edges with at least one marked end. Let $C$ be a longest cycle among those visiting a marked vertex, and $c$ its length. In Theorem~\ref{thm:block} mark the exposable vertices of $B$. In particular, $C$ need not be longest among all cycles of $G[X]$.
+
+\begin{theorem}[Contacts with the cycle]\label{thm:contacts}
+Let $d\ge3$ be an integer. Suppose $U$ is inclusion-minimal among the sets of at least two vertices with $2e_J(U)\ge d(|U|-1)$. Write $F=J[U]$, $W=U\cap V(C)$ and $a=\lceil d/2\rceil$. If $c<2d-6$, then
+\begin{enumerate}
+\item $F-W$ has maximum degree at most one and $|W|\ge a$.
+\item If also $c<3a$, then $F-W$ is edgeless and $|W|\ge \lfloor d/2\rfloor+1$.
+\end{enumerate}
+The intersection bounds hold for every dense set by passing to a minimal subset. The assertions about edges concern the minimal subsets.
+\end{theorem}
+
+\begin{proof}
+We use Fan's theorem \cite{fan,lnz} in the following form. In a 2-connected graph, any two distinct vertices are joined by a path whose length is at least the average of the degrees of all other vertices, measured in the graph. Our treatment of independent attachments is related to the strong attachments in \cite[Lemma 1]{lnz}.
+
+\lead{Initial overlap.} We have $|U|\ge d$ by simplicity. Minimality implies that $F$ is 2-connected. Otherwise sum over the components, or split at a cut vertex and use additivity of both the edge count and the order minus one in that split. For any two prescribed vertices in $F$, the remaining average is at least $(d-2)(|U|-1)/(|U|-2)>d-2$, so a path of length at least $d-1$ joins them.
+
+If $W$ is empty, two disjoint connectors in $B$ from $U$ to $C$ exist by Menger's theorem since neither set can be separated from the other by one vertex. Trim their interiors clear of both sets, and combine the preceding path with the connectors and the longer arc of $C$. The path uses a $J$-edge, so the resulting cycle visits a marked vertex. Thus $c\ge 2+d-1+\lceil c/2\rceil$, giving $c\ge2d+2$. For $W=\{w\}$ use one connector in $B-w$ between the remainders and the path in $F$ from its endpoint to $w$. This gives $c\ge2d$. Hence $|W|\ge2$.
+
+\lead{Stay outside the cycle.} Fix a component $Z$ of $F-W$. It has at least two distinct contacts, meaning vertices in $W$ adjacent in $F$ to $Z$. Every path in $F$ between distinct contacts with all internal vertices in $Z$ and at least one such vertex has length at most the shorter circular distance of the contacts. Indeed closing it with either arc gives a simple cycle through a marked vertex. In particular any two distinct contacts are at distance at least two. Importantly a path found in all of $F$ would risk hitting $C$ again.
+
+We first rule out any 2-connected end block of $Z$. If $Z$ itself is 2-connected take $T=Z$ with a root $v$ adjacent to a contact. Otherwise take a 2-connected end block $T$ and let $v$ be its unique cut vertex of $Z$. In both cases put $R=V(T)\setminus\{v\}$ and $m=|R|\ge2$. Write $S_R$ for the set of contacts adjacent to $R$, $s=|S_R|$, and $b=e_F(R,W)$. There is at least one such contact by 2-connectivity of $F$. Also $v$ has a path to a contact avoiding $R$, with interior in $Z$, by the choice of root or by connectivity of $F-v$ on the other side of the end block. Removing $R$ leaves at least two vertices and removes exactly $e(T)+b$ edges. By minimality,
+\begin{equation}\label{eq:remove}
+                        dm<2e(T)+2b.
+\end{equation}
+Let $L$ be the minimum, over distinct pairs in $T$, of the maximum length of a path in $T$ joining the pair. We have $L\ge2$ by 2-connectivity. Apply Fan's theorem to a minimizing pair, whose two degrees are at most $m$ each. This gives
+\begin{equation}\label{eq:fan}
+                        2e(T)\le 2m+L(m-1).
+\end{equation}
+
+\lead{Two or more classes.} Group contacts in $S_R$ together precisely when they have the same singleton neighbourhood in $R$, leaving every contact with two or more neighbours in a class by itself. If there are $q\ge2$ classes, then $b\le qm+(s-q)$ by counting one representative per class. Each change of class in circular order costs at least $L+2$ edges, since we can pick distinct neighbours in $R$ and join them within $T$. There are at least $q$ changes. Thus
+\[
+ c\ge 2s+qL,\qquad
+ dm< (2+L+2q)m+2(s-q)-L\le(2+L+q+s)m .
+\]
+By integrality $d\le1+L+q+s$. Now
+\[
+                 c-(2d-6)\ge(q-2)(L-2)\ge0 ,
+\]
+a contradiction.
+
+\lead{One class.} If $s=1$, then $b\le m$ and \eqref{eq:remove}--\eqref{eq:fan} give $L\ge d-3$. A contact different from this single one must be accessible through $v$ outside $R$. Join an attached vertex of $R$ to $v$ in $T$ and continue to that other contact, obtaining $c\ge2(L+2)$, impossible. If $s>1$ then $b=s$, since the class has just one common neighbour in $R$. Choose a contact of $R$ different from one accessible through $v$. The same argument gives $L\le d-6$ under $c<2d-6$, and spacing gives $s\le d-4$. Consequently
+\[
+ dm<2m+(d-6)(m-1)+2d-8,\qquad
+ dm<m(m+1)+2d-8.
+\]
+The first implies $4m<d-2$, whereas the second implies $d(m-2)<(m-2)(m+3)-2$. These are incompatible for $m\ge2$.
+
+\lead{Leaves and edges.} If $|Z|\ge3$, then $Z$ has at least two leaves. Indeed it cannot itself be 2-connected and its end blocks must all be bridges. Choose two leaves. Their distance is at least two. Their contact sets $A_1,A_2$ each have size at least $\lfloor d/2\rfloor$ by deleting one leaf from $F$. For distinct contacts taken one from each set, the circular distance is at least four. In the circular order of the union charge the gap following a site at least two if it belongs to one set, and at least four if it belongs to both. This gives $c\ge2(|A_1|+|A_2|)\ge2d-2$, a contradiction.
+
+If $|Z|=2$, write $A_1,A_2$ for the contacts of its two vertices. Deleting the pair gives $b'=|A_1|+|A_2|\ge d$ since $2d<2+2b'$. In particular $|W|\ge a$. Put $u=|A_1\cup A_2|$ and $i=|A_1\cap A_2|$. This time a gap after a double membership costs at least three. Thus $c\ge2u+i=b'+u$. For even $b'$ this is at least $3\lceil b'/2\rceil$. For odd $b'$ it also suffices unless $u=(b'+1)/2$. In that case there is one single membership and at least one double membership. The gap from the single to the following double costs at least three as well, providing the missing unit. Hence $c\ge3a$.
+
+Finally a singleton component has more than $d/2$ neighbours in $W$ by minimality. If no components remain then $|W|=|U|\ge d$. This proves both assertions.
+\end{proof}
+
+\begin{corollary}
+For $k=4000$ take $h=27$ in Theorem~\ref{thm:block}. In the resulting block $c\ge36$ and $d=25$. If $36\le c\le43$, every dense set meets $C$ in at least 13 vertices. A minimal such set induces outside $C$ only isolated vertices and independent edges in $J$. For $36\le c\le38$ only isolated vertices remain.
+\end{corollary}
+The longer cycle of length at least 502 given by Theorem~\ref{thm:exterior} may lie in a different block.
+
+\lead{Sharp local examples.} Mark every vertex. For $d=2a-1$ and $a\ge5$ take $B=K_{a,N+a}$ with $N=d(a-1)$. Let $U$ consist of the small side and $N$ vertices of the large side. It attains the density equality. With fewer than $a$ small-side vertices no set of size at least two can attain it, since $2(a-1)<d$. With all $a$ present it takes at least $N$ other vertices. A longest cycle using the remaining $a$ large-side vertices has length $2a<2d-6$ and intersects $U$ in exactly $a$ vertices.
+
+For $d=2a$ and $a\ge7$, join a clique of order $a$ to $N+a$ disjoint edges, with $N=a(a-1)/2$. Let $U$ consist of the clique and $N$ whole edges. For $j$ clique vertices and $z$ further vertices the excess over $d(j+z-1)$ in twice the edge count is at most
+\[
+              (j-1)(j-2a)+(2j-2a)z+2\lfloor z/2\rfloor .
+\]
+This is negative if $1\le j<a$ and $j+z\ge2$. With $j=0$ use the matching bound directly. With $j=a$ one needs at least $N$ whole edges and equality holds on $U$. A cycle uses at most two outside vertices per gap between clique vertices. A longest cycle using the other $a$ edges has length $3a<2d-6$ and leaves a matching in $F-W$. Thus the strict threshold $3a$ cannot be increased in general. These examples concern marked graphs only. They do not realize a counterexample to Hippchen's conjecture.
+
+\section{Verification and remaining problem}
+The accompanying archive includes the C++20 verifier, the integer certificates, a second implementation of selected checks in Python and replay instructions. The Lean files check specific combinatorial and arithmetic steps. The path-to-cycle separation calculation, Fan's theorem as applied here, the full structural proof and their composition have not been certified in Lean by this project. The manuscript and code were developed with OpenAI Codex and require independent mathematical and computational review. No peer review or acceptance by a formal proof platform is implied.
+
+It remains to exclude $10\le t<k$. In particular, a component with many independent vertices adjacent to the same sites can saturate the local bounds. Additional restrictions on which vertices can be exposed on a longest path while retaining specific connections to the other path are needed for this approach.
+
+
+\begin{thebibliography}{12}\small
+\bibitem{hippchen} T. Hippchen. \emph{Intersections of longest paths and cycles}. Master's thesis, Georgia State University, 2008. Conjecture 2.2.4.
+\bibitem{gv} J. Gutiérrez and C. Valqui. \href{https://doi.org/10.1016/j.disc.2024.114148}{On two conjectures about the intersection of longest paths and cycles}. Discrete Mathematics 347 (2024), 114148.
+\bibitem{st} I. A. Stewart and B. Thompson. \href{https://emis.de/ft/51999}{On the intersections of longest cycles in a graph}. Experimental Mathematics 4 (1995), 41--48.
+\bibitem{ma} J. Ma, B. Ning and Z. Zhao. Longest cycles intersect linearly in highly connected graphs. \href{https://arxiv.org/abs/2609.20724}{arXiv:2609.20724}, 2026.
+\bibitem{gut} J. Gutiérrez. An improved bound for the intersection of two longest cycles in $k$-connected graphs. \href{https://arxiv.org/abs/2611.07145}{arXiv:2611.07145}, 2026.
+\bibitem{zhan} X. Zhan. Intersection of a longest path and a longest cycle. \href{https://arxiv.org/abs/2612.14683}{arXiv:2612.14683}, 2026.
+\bibitem{mixed} AFTD. \href{https://rainwangphy.github.io/aftd-platform/blog/2026-12-13-op-3440/}{Longest paths and longest cycles in $k$-connected graphs share at least $k$ vertices when exterior cycles are short}, 13 December 2026. See also the \href{https://rainwangphy.github.io/aftd-platform/d/op3440_private_circuit_reduction/}{private circuit reduction} and the \href{https://rainwangphy.github.io/aftd-platform/blog/2026-12-16-op-3440-2/}{follow-up on multiple connections}, 16 December 2026.
+\bibitem{outside} AFTD. \href{https://rainwangphy.github.io/aftd-platform/d/op3440_external_path_circumference/}{External path circumference bound, OP 3440}. Online theorem and Lean source, accessed 21 December 2026.
+\bibitem{eg} P. Erdős and T. Gallai. On maximal paths and circuits of graphs. Acta Math. Acad. Sci. Hungar. 10 (1959), 337--356.
+\bibitem{fan} G. Fan. Long cycles and the codiameter of a graph, I. Journal of Combinatorial Theory, Series B 49 (1990), 151--180.
+\bibitem{lnz} B. Li, B. Ning and S. Zhang. Long paths and cycles passing through specified vertices under the average degree condition. \href{https://arxiv.org/abs/1109.4344}{arXiv:1109.4344}, Theorem 3 and Lemma 1.
+\end{thebibliography}
+\end{document}
+

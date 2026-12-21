@@ -1,2 +1,40 @@
-# Hippchen-Longest-Paths
-Research preprint, exact certificates and Lean lemmas on intersections of two longest paths in highly connected graphs. Independent review welcome.
+# On two longest paths in a k-connected graph
+
+[Read the preprint (PDF)](Hippchen.pdf) · [LaTeX source](Hippchen.tex) · [日本語の研究ノート](Contacts_JA.md) · [Exact verification archive](Hippchen10.zip)
+
+Research preprint, 21 December 2026, by qtyan0721 with OpenAI Codex. The manuscript and computations await independent review. The full conjecture is open in this work.
+
+Hippchen's conjecture asks whether two longest paths in a finite simple $k$-connected graph must share at least $k$ vertices. Write $t$ for the number shared. Length counts edges and order counts vertices.
+
+## Results and scope
+
+| Paper | Claim in the preprint | Evidence |
+|---|---|---|
+| Sections 2–5 | $t\ge\min\{k,10\}$ for arbitrary graph order | Mathematical reduction plus exact C++ enumeration |
+| Section 6 | For $k\ge7$ and $h=\lfloor(k+11)/8\rfloor$, the conjecture holds for $n\le 2(h+2)(k+1-h)-k-2$ | Path rotations, a gap argument and the external path circumference bound cited in the paper |
+| Section 7 | A dense set and a long cycle through an exposable vertex occur in a common block under the stated counterexample hypotheses | Mathematical argument |
+| Section 8 | A minimal dense set has at most a matching off a longest marked cycle if $c<2d-6$. It is independent there if also $c<3\lceil d/2\rceil$ | Mathematical argument and examples showing sharpness of the independence condition |
+
+Here $c$ denotes the length of the longest cycle visiting a marked vertex. The last result uses edges with at least one marked endpoint. Its hypotheses and the distinction between arbitrary and minimal sets matter. The extremal examples concern marked graphs, without a pair of longest paths realizing the marking.
+
+## Reproduction
+
+Use a clean directory with GNU C++20 and Python 3.10 or newer. Keep assertions enabled.
+
+```sh
+unzip Hippchen10.zip
+(cd Hippchen10 && sha256sum -c SHA256SUMS && bash run.sh)
+python3 test_contacts.py
+```
+
+The ten-site check enumerates 362,880 orders and 4,975 representatives, consumes 7,338 initial and 25 final certificates, and reports zero remaining states. The independent Python code checks the orbit count and certificate identities, leaving the soundness of the whole pruning algorithm to the paper and code review. The contact script checks selected numerical consequences and extremal examples.
+
+[Hippchen10.cpp](Hippchen10.cpp) and [Hippchen10.lean](Hippchen10.lean) are convenient copies of the archive sources. To check the selected Lean lemmas use Lean 4.33.1 and `lean Hippchen10.lean`. No full formalization of the main theorems is claimed. To regenerate the paper run `tectonic Hippchen.tex`.
+
+## Japanese notes and provenance
+
+- [Hippchen10_JA.md](Hippchen10_JA.md) gives detailed earlier arguments, including the density and block proof.
+- [BlockIntersection_JA.md](BlockIntersection_JA.md) handles zero or one contact. Its final question is taken up in [Contacts_JA.md](Contacts_JA.md) and Section 8 of the paper.
+- The [Left to Solve reduction](https://github.com/lefttosolve2/open-math-agents/pull/331105) concerns normalization of the path endpoints and case splitting. Its scope does not include verification of the preprint.
+
+The bibliography credits earlier work including Gutiérrez and Valqui, Stewart and Thompson, Fan, and the AFTD project. The results are presented for scrutiny, without a claim of priority over all parallel work.
