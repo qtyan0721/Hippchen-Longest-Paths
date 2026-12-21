@@ -6,6 +6,10 @@ Research preprint, version 2, 21 December 2026, by qtyan0721 with OpenAI Codex. 
 
 Hippchen's conjecture asks whether two longest paths in a finite simple $k$-connected graph must share at least $k$ vertices. Write $t$ for the number shared. Length counts edges and order counts vertices.
 
+## Supplement on the order bound
+
+[Two-sided counting for a pair of longest paths](two-sided/TwoSided.md) gives a separate proof for $k\ge13$ covering $n\le 2(r+2)(k+1-r)-k-2$ with $r=\lfloor(5k+22)/26\rfloor$. It also gives minimum path orders in both exteriors of a hypothetical counterexample. The supplement awaits independent review. Its [reproduction notes](two-sided/README.md) distinguish the checked lemmas from the graph arguments.
+
 ## Results and scope
 
 | Paper | Claim in the preprint | Evidence |
