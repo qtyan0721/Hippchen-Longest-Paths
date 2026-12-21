@@ -17,6 +17,10 @@ Hippchen's conjecture asks whether two longest paths in a finite simple $k$-conn
 
 Here $c$ denotes the length of the longest cycle visiting a marked vertex. The last result uses edges with at least one marked endpoint. Its hypotheses and the distinction between arbitrary and minimal sets matter. The extremal examples concern marked graphs, without a pair of longest paths realizing the marking.
 
+[MinimumOverlap.md](MinimumOverlap.md) gives the exact least number of vertices outside the cycle when $d=2a-1$, $a\ge5$, and the overlap is exactly $a$. For $d=25$ and 13 common vertices this minimum is 144 at lengths 36–38, and 72 at lengths 39–47. Both counts are attained in the marked-graph setting.
+
+[ContactBounds.lean](ContactBounds.lean) gives 19 checked arithmetic and cut lemmas for the contact argument. The final namespace treats version 2. Its premises state the graph inequalities that still require a mathematical proof. The [corresponding LTS Wiki entry](https://lefttoask.com/contribute/189777cec2cfba21294e) is marked unverified by the site. The local check used Lean 4.33.1 and the standard Lean axioms.
+
 ## Reproduction
 
 Use a clean directory with GNU C++20 and Python 3.10 or newer. Keep assertions enabled.
@@ -25,11 +29,12 @@ Use a clean directory with GNU C++20 and Python 3.10 or newer. Keep assertions e
 unzip Hippchen10.zip
 (cd Hippchen10 && sha256sum -c SHA256SUMS && bash run.sh)
 python3 test_contacts.py
+python3 test_overlap.py
 ```
 
 The ten-site check enumerates 362,880 orders and 4,975 representatives, consumes 7,338 initial and 25 final certificates, and reports zero remaining states. The independent Python code checks the orbit count and certificate identities, leaving the soundness of the whole pruning algorithm to the paper and code review. The contact script checks selected numerical consequences and extremal examples.
 
-[Hippchen10.cpp](Hippchen10.cpp) and [Hippchen10.lean](Hippchen10.lean) are convenient copies of the archive sources. To check the selected Lean lemmas use Lean 4.33.1 and `lean Hippchen10.lean`. No full formalization of the main theorems is claimed. To regenerate the paper run `tectonic Hippchen.tex`.
+[Hippchen10.cpp](Hippchen10.cpp) and [Hippchen10.lean](Hippchen10.lean) are convenient copies of the archive sources. To check the selected Lean lemmas use Lean 4.33.1 and `lean Hippchen10.lean` and `lean ContactBounds.lean`. No full formalization of the main theorems is claimed. To regenerate the paper run `tectonic Hippchen.tex`.
 
 ## Japanese notes and provenance
 
