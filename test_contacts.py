@@ -15,10 +15,26 @@ def check_blocks():
                         b = m if s == 1 else s
                         c = max(2*s, 2*(L+2))
                     else:
-                        b = q*m+s-q
+                        b = q*m if q==s else (q-1)*m+1+s-q
                         c = 2*s+q*L
                     d = (twice_e + 2*b - 1)//m
-                    assert c >= 2*d-6, (m,L,s,q,c,d)
+                    if q == 1:
+                        if s>1:
+                            # A vertex with no contacts has degree <= m.
+                            d = min(d, 2*m-1)
+                        assert c>=2*d-2
+                    elif c<2*d-2:
+                        assert q==s and L+2*q<=d<=L+2*q+1
+                        slack = 2*d-3-c
+                        assert slack < L+2   # no new site via the root
+                        assert slack < 4     # an outside path of length 3
+                        if slack >= 2:       # an outside path of length 2
+                            assert d//2 > q  # too few sites for a leaf
+                        # Z=T. The two auxiliary poles force this minimum.
+                        assert q*(d-2*q+3) >= 2*d-2
+                        # Endpoint d0 of the feasible interval for d.
+                        d0 = (c+4)//2
+                        assert q*(d0-2*q+3) >= 2*d0-2
                     n += 1
     return n
 
@@ -66,6 +82,30 @@ def check_examples():
                     n += 1
     return n
 
+def check_thresholds():
+    # j clique vertices, z outside vertices. Use as many whole
+    # components as possible to maximize the induced edge count.
+    n = 0
+    for q in range(2,51):
+        d = 2*q+1
+        M = (q*q+1)//3
+        assert 4*q == 2*d-2
+        for j in range(q+1):
+            for z in range(3*M+1):
+                if j+z < 2:
+                    continue
+                ee = j*(j-1)+2*j*z + 6*(z//3) + (2 if z%3==2 else 0)
+                assert (ee >= d*(j+z-1)) == (j==q and z==3*M)
+                n += 1
+    for j in range(14):
+        for z in range(73):
+            if j+z<2:
+                continue
+            ee = j*(j-1)+2*j*z+2*(z//2)
+            assert (ee>=25*(j+z-1)) == (j==13 and z==72)
+            n += 1
+    return n
+
 def check_cut():
     n = 0
     for s in range(2,100):
@@ -79,10 +119,10 @@ def check_parameters():
     k = 4000
     h = (k+123)//152
     d = h-2
-    assert (h,d,(4*h-3)//3+1,2*d-6,3*((d+1)//2)) == (27,25,36,44,39)
+    assert (h,d,(4*h-3)//3+1,2*d-2,3*((d+1)//2)) == (27,25,36,48,39)
     j=(k+11)//8
     assert 2*(j+2)*(k+1-j)-k-2==3516998
-    print("example k=4000, h=27, d=25, c>=36, matching if c<44, independent if c<39")
+    print("example k=4000, h=27, d=25, c>=36, matching if c<48, independent if c<39")
 
 if __name__ == "__main__":
     if not __debug__:
@@ -91,6 +131,7 @@ if __name__ == "__main__":
     print("cyclic contact patterns", check_contacts())
     print("proper subset counts for extremal examples", check_examples())
     print("two-pole incidence inequalities", check_cut())
+    print("threshold subset counts", check_thresholds())
     check_parameters()
     print("PASS")
 

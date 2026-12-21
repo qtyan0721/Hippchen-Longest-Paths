@@ -10,7 +10,7 @@
 pdftitle={On two longest paths in a k-connected graph},pdfauthor={qtyan0721}}
 \pagestyle{fancy}\fancyhf{}
 \lhead{\small\color{slate}\textsc{Two longest paths}}\rhead{\small\color{slate}Graph theory \enspace / \enspace Research preprint}
-\lfoot{\small\color{slate}21 December 2026 \enspace $\cdot$ \enspace Version 1}\rfoot{\color{navy}\thepage}
+\lfoot{\small\color{slate}21 December 2026 \enspace $\cdot$ \enspace Version 2}\rfoot{\color{navy}\thepage}
 \renewcommand{\headrulewidth}{0.35pt}
 \fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
 \newtheorem{theorem}{Theorem}
@@ -38,7 +38,7 @@ pdftitle={On two longest paths in a k-connected graph},pdfauthor={qtyan0721}}
 \noindent\textbf{qtyan0721}\quad\textcolor{slate}{\small AI-assisted research manuscript \enspace$\cdot$\enspace Independent review invited}
 \vspace{9pt}
 \begin{abstract}
-We give a computer-assisted argument that two longest paths in a finite $k$-connected graph share at least $\min\{k,10\}$ vertices. The calculation concerns two cyclic orders and does not bound the number of graph vertices. Separately, we prove an order criterion with leading term $7k^2/32$, by choosing a path of maximum order between independently exposable vertices and then minimizing missing incidences at the two path ends. A density argument localizes two obstructions to the same 2-connected block. For a minimal dense set at threshold $d$, the part off a longest eligible cycle of length $c<2d-6$ induces at most a matching in the marked-edge graph. It is independent if also $c<3\lceil d/2\rceil$. We supply an exact verifier and selected Lean proofs. The full conjecture remains open in this work.
+We give a computer-assisted argument that two longest paths in a finite $k$-connected graph share at least $\min\{k,10\}$ vertices. The calculation concerns two cyclic orders and does not bound the number of graph vertices. Separately, we prove an order criterion with leading term $7k^2/32$, by choosing a path of maximum order between independently exposable vertices and then minimizing missing incidences at the two path ends. A density argument localizes two obstructions to the same 2-connected block. For a minimal dense set at threshold $d$, the part off a longest eligible cycle of length $c<2d-2$ induces at most a matching in the marked-edge graph. It is independent if also $c<3\lceil d/2\rceil$. We supply an exact verifier and selected Lean proofs. The full conjecture remains open in this work.
 \end{abstract}
 \noindent{\small\textbf{Keywords.} Longest paths, vertex connectivity, longest cycles, path rotation, extremal graph theory.}
 \section{Main statements}
@@ -265,7 +265,7 @@ Here the two terms involving $b_0$ cancel separately in each direction. Remainin
 The next argument is local. In a 2-connected graph $B$ mark a nonempty set of vertices. Write $J$ for the graph retaining the edges with at least one marked end. Let $C$ be a longest cycle among those visiting a marked vertex, and $c$ its length. In Theorem~\ref{thm:block} mark the exposable vertices of $B$. In particular, $C$ need not be longest among all cycles of $G[X]$.
 
 \begin{theorem}[Contacts with the cycle]\label{thm:contacts}
-Let $d\ge3$ be an integer. Suppose $U$ is inclusion-minimal among the sets of at least two vertices with $2e_J(U)\ge d(|U|-1)$. Write $F=J[U]$, $W=U\cap V(C)$ and $a=\lceil d/2\rceil$. If $c<2d-6$, then
+Let $d\ge3$ be an integer. Suppose $U$ is inclusion-minimal among the sets of at least two vertices with $2e_J(U)\ge d(|U|-1)$. Write $F=J[U]$, $W=U\cap V(C)$ and $a=\lceil d/2\rceil$. If $c<2d-2$, then
 \begin{enumerate}
 \item $F-W$ has maximum degree at most one and $|W|\ge a$.
 \item If also $c<3a$, then $F-W$ is edgeless and $|W|\ge \lfloor d/2\rfloor+1$.
@@ -291,23 +291,43 @@ Let $L$ be the minimum, over distinct pairs in $T$, of the maximum length of a p
                         2e(T)\le 2m+L(m-1).
 \end{equation}
 
-\lead{Two or more classes.} Group contacts in $S_R$ together precisely when they have the same singleton neighbourhood in $R$, leaving every contact with two or more neighbours in a class by itself. If there are $q\ge2$ classes, then $b\le qm+(s-q)$ by counting one representative per class. Each change of class in circular order costs at least $L+2$ edges, since we can pick distinct neighbours in $R$ and join them within $T$. There are at least $q$ changes. Thus
-\[
- c\ge 2s+qL,\qquad
- dm< (2+L+2q)m+2(s-q)-L\le(2+L+q+s)m .
-\]
-By integrality $d\le1+L+q+s$. Now
-\[
-                 c-(2d-6)\ge(q-2)(L-2)\ge0 ,
-\]
-a contradiction.
+\lead{One class.} Group contacts in $S_R$ together precisely when they have the same singleton neighbourhood in $R$, leaving every contact with two or more neighbours in a class by itself. Let $q$ be the number of classes. If $q=s=1$, then $b\le m$ and \eqref{eq:remove}--\eqref{eq:fan} give $L\ge d-3$. A different contact must be accessible through $v$ outside $R$. Join an attached vertex of $R$ to $v$ in $T$ and continue to that contact. This gives $c\ge2(L+2)\ge2d-2$.
 
-\lead{One class.} If $s=1$, then $b\le m$ and \eqref{eq:remove}--\eqref{eq:fan} give $L\ge d-3$. A contact different from this single one must be accessible through $v$ outside $R$. Join an attached vertex of $R$ to $v$ in $T$ and continue to that other contact, obtaining $c\ge2(L+2)$, impossible. If $s>1$ then $b=s$, since the class has just one common neighbour in $R$. Choose a contact of $R$ different from one accessible through $v$. The same argument gives $L\le d-6$ under $c<2d-6$, and spacing gives $s\le d-4$. Consequently
+If $q=1<s$, then $b=s$. Choose a contact of $R$ different from one accessible through $v$. The same detour gives $L\le d-4$ under $c<2d-2$, while spacing gives $s\le d-2$. Thus
 \[
- dm<2m+(d-6)(m-1)+2d-8,\qquad
- dm<m(m+1)+2d-8.
+                      dm<2m+(d-4)(m-1)+2d-4,
 \]
-The first implies $4m<d-2$, whereas the second implies $d(m-2)<(m-2)(m+3)-2$. These are incompatible for $m\ge2$.
+so $2m<d$. But a vertex of $R$ other than the unique neighbour of all these contacts has degree at most $m$ in $F$. Deleting any vertex of $F$ shows that its degree is greater than $d/2$, a contradiction.
+
+\lead{Eliminating repeated singletons.} Suppose $q\ge2$. Each change of class in circular order costs at least $L+2$ edges, since one can pick distinct neighbours in $R$ and join them inside $T$. There are at least $q$ changes. Thus
+\begin{equation}\label{eq:classes}
+       2d-3\ge c\ge2s+qL\ge 2s+2q+2L-4 ,
+\end{equation}
+where the last difference is $(q-2)(L-2)$. Consequently $d\ge L+q+s$. If $x=s-q>0$, at least one class has a representative of degree one into $R$, and so do all nonrepresentatives. This gives $b\le(q-1)m+1+x$. Substitution in \eqref{eq:remove}--\eqref{eq:fan} yields
+\[
+             (L+2q+x)m\le dm<(L+2q)m+2+2x-L.
+\]
+This is impossible since $m,L\ge2$. Hence $s=q$, so every pair of distinct contacts in $S_R$ can use distinct neighbours in $R$.
+
+\lead{Controlling the other side of the root.} With $b\le qm$ we have $d<L+2q+2$. Write $d=L+2q+\epsilon$ with $\epsilon\in\{0,1\}$. The $q$ circular gaps between the members of $S_R$ each have length at least $L+2$. Their total excess is bounded by
+\begin{equation}\label{eq:slack}
+      c-q(L+2)\le1+2\epsilon-(q-2)(L-2)\le3 .
+\end{equation}
+In fact $S_R$ contains every contact of $Z$. If another existed, it could be reached from $v$ by a path avoiding $R$ with interior in $Z$. It is therefore at distance at least $L+2$ from each member of $S_R$, by a detour through $T$. Its gap would have length at least $2(L+2)$, exceeding the available budget.
+
+Suppose $T$ is a proper end block. Any path of length $p\ge2$ from $v$ to a contact $y$ avoiding $R$ with interior in $Z$ forces each of the two gaps at $y$ to have length at least $1+L+p$, by joining a neighbour of the other contact to $v$ in $T$. This counts two different arcs even when $q=2$. Thus $2(p-1)\le1+2\epsilon\le3$. Such a path exists by taking another end block, entering it at its cut vertex and leaving it from an attached non-cut vertex. Such an attachment exists by 2-connectivity of $F$. Therefore $\epsilon=1$ and $p=2$. The other end block cannot be 2-connected, as we could use at least two edges within it before exiting. It must be a bridge. Its leaf has at least $\lfloor d/2\rfloor\ge q+1$ contacts by the degree bound. This contradicts $s=q$.
+
+\lead{Two prescribed contacts.} We are left with $Z=T$ 2-connected. Use the whole component, of order $n_0=m+1$, and let $b_0$ be its total number of incidences with $W$, including those at $v$. Removing $Z$ gives $dn_0<2e(Z)+2b_0$. For any two distinct contacts $y,z$, put $b_y=|N_F(y)\cap V(Z)|$ and define $b_z$ similarly. Form an auxiliary graph from $Z$ by adjoining $y,z$ with their respective neighbours in $Z$ and the edge $yz$. It is 2-connected. Deleting a contact leaves the other attached to $Z$, and deleting one vertex of $Z$ cannot destroy both attachments since distinct neighbours were available. Moreover
+\[
+  2e(Z)+b_y+b_z
+  \ge 2e(Z)+2b_0-(2q-2)n_0>(d-2q+2)n_0 .
+\]
+Apply Fan's theorem between $y,z$. It gives a path of length at least $d-2q+3$, too long to be the auxiliary edge. Its interior lies in $Z$. Every one of the $q$ gaps must therefore have at least this length. But
+\[
+             c-(2d-2)\ge q(d-2q+3)-(2d-2)
+                        =(q-2)(L+\epsilon-1)\ge0,
+\]
+a contradiction. This completes the exclusion of 2-connected end blocks.
 
 \lead{Leaves and edges.} If $|Z|\ge3$, then $Z$ has at least two leaves. Indeed it cannot itself be 2-connected and its end blocks must all be bridges. Choose two leaves. Their distance is at least two. Their contact sets $A_1,A_2$ each have size at least $\lfloor d/2\rfloor$ by deleting one leaf from $F$. For distinct contacts taken one from each set, the circular distance is at least four. In the circular order of the union charge the gap following a site at least two if it belongs to one set, and at least four if it belongs to both. This gives $c\ge2(|A_1|+|A_2|)\ge2d-2$, a contradiction.
 
@@ -317,17 +337,21 @@ Finally a singleton component has more than $d/2$ neighbours in $W$ by minimalit
 \end{proof}
 
 \begin{corollary}
-For $k=4000$ take $h=27$ in Theorem~\ref{thm:block}. In the resulting block $c\ge36$ and $d=25$. If $36\le c\le43$, every dense set meets $C$ in at least 13 vertices. A minimal such set induces outside $C$ only isolated vertices and independent edges in $J$. For $36\le c\le38$ only isolated vertices remain.
+For $k=4000$ take $h=27$ in Theorem~\ref{thm:block}. In the resulting block $c\ge36$ and $d=25$. If $36\le c\le47$, every dense set meets $C$ in at least 13 vertices. A minimal such set induces outside $C$ only isolated vertices and independent edges in $J$. For $36\le c\le38$ only isolated vertices remain.
 \end{corollary}
 The longer cycle of length at least 502 given by Theorem~\ref{thm:exterior} may lie in a different block.
 
-\lead{Sharp local examples.} Mark every vertex. For $d=2a-1$ and $a\ge5$ take $B=K_{a,N+a}$ with $N=d(a-1)$. Let $U$ consist of the small side and $N$ vertices of the large side. It attains the density equality. With fewer than $a$ small-side vertices no set of size at least two can attain it, since $2(a-1)<d$. With all $a$ present it takes at least $N$ other vertices. A longest cycle using the remaining $a$ large-side vertices has length $2a<2d-6$ and intersects $U$ in exactly $a$ vertices.
+\lead{Sharp local examples.} Mark every vertex. For $d=2a-1$ and $a\ge5$ take $B=K_{a,N+a}$ with $N=d(a-1)$. Let $U$ consist of the small side and $N$ vertices of the large side. It attains the density equality. With fewer than $a$ small-side vertices no set of size at least two can attain it, since $2(a-1)<d$. With all $a$ present it takes at least $N$ other vertices. A longest cycle using the remaining $a$ large-side vertices has length $2a<2d-2$ and intersects $U$ in exactly $a$ vertices.
 
 For $d=2a$ and $a\ge7$, join a clique of order $a$ to $N+a$ disjoint edges, with $N=a(a-1)/2$. Let $U$ consist of the clique and $N$ whole edges. For $j$ clique vertices and $z$ further vertices the excess over $d(j+z-1)$ in twice the edge count is at most
 \[
               (j-1)(j-2a)+(2j-2a)z+2\lfloor z/2\rfloor .
 \]
-This is negative if $1\le j<a$ and $j+z\ge2$. With $j=0$ use the matching bound directly. With $j=a$ one needs at least $N$ whole edges and equality holds on $U$. A cycle uses at most two outside vertices per gap between clique vertices. A longest cycle using the other $a$ edges has length $3a<2d-6$ and leaves a matching in $F-W$. Thus the strict threshold $3a$ cannot be increased in general. These examples concern marked graphs only. They do not realize a counterexample to Hippchen's conjecture.
+This is negative if $1\le j<a$ and $j+z\ge2$. With $j=0$ use the matching bound directly. With $j=a$ one needs at least $N$ whole edges and equality holds on $U$. A cycle uses at most two outside vertices per gap between clique vertices. A longest cycle using the other $a$ edges has length $3a<2d-2$ and leaves a matching in $F-W$. Thus the strict threshold $3a$ cannot be increased in general. 
+
+The matching threshold is sharp as well. Take $q\ge2$, $d=2q+1$ and $M=\lceil(q^2-1)/3\rceil$. Join a $q$-clique to $M+q$ disjoint triangles. Take the clique and $M$ whole triangles for $U$. With $j$ clique vertices and $z$ others, twice the edge count is at most $j(j-1)+(2j+2)z$. For $1\le j<q$ this is strictly below $d(j+z-1)$ if $j+z\ge2$. For $j=0$ use $2z<d(z-1)$ for $z\ge2$. For $j=q$ one needs $z\ge q^2-1$, and $U$ satisfies the density inequality because $3M\ge q^2-1$. If $3\mid q$, then $3M=q^2$ and taking just $q^2-1$ vertices would necessarily split a triangle, making the doubled edge count strictly smaller than the required equality. Otherwise $3M=q^2-1$. Thus $U$ is minimal in both cases. A cycle using the other $q$ triangles and the clique has length $4q=2d-2$, which is maximum since each gap between clique vertices uses at most three other vertices. The part of $F$ left off this cycle contains triangles. 
+
+In particular both boundaries are sharp for $d=25$. At $c=48$, use $q=12$ and $M=48$ in the triangle construction. At $c=39$, join a 13-clique to $36+13$ disjoint edges. The clique together with 36 whole edges is minimal at threshold 25. With fewer than 13 clique vertices use the previous matching count with $2a$ replaced by 25, so $2j+1\le25$. With all 13 one needs $z+2\lfloor z/2\rfloor\ge144$, first attained at $z=72$. The 13 spare edges give a longest cycle of length 39 missing the 36 edges of the set. These examples concern marked graphs only. They do not realize a counterexample to Hippchen's conjecture.
 
 \section{Verification and remaining problem}
 The accompanying archive includes the C++20 verifier, the integer certificates, a second implementation of selected checks in Python and replay instructions. The Lean files check specific combinatorial and arithmetic steps. The path-to-cycle separation calculation, Fan's theorem as applied here, the full structural proof and their composition have not been certified in Lean by this project. The manuscript and code were developed with OpenAI Codex and require independent mathematical and computational review. No peer review or acceptance by a formal proof platform is implied.
